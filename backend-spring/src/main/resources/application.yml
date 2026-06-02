@@ -1,0 +1,59 @@
+spring:
+  application:
+    name: budget-api
+
+  # 기본 프로파일: H2 (Docker 없이 바로 실행)
+  datasource:
+    url: jdbc:h2:file:./data/budget_dev;AUTO_SERVER=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+        format_sql: true
+
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 10MB
+
+server:
+  port: 4000
+
+jwt:
+  access-secret: budget-app-access-secret-key-must-be-at-least-256-bits-long-for-hs256
+  refresh-secret: budget-app-refresh-secret-key-must-be-at-least-256-bits-long-for-hs256
+  access-expiration: 3600000      # 1시간 (ms)
+  refresh-expiration: 604800000   # 7일 (ms)
+
+upload:
+  dir: ./uploads
+
+---
+# PostgreSQL 프로파일 (docker-compose 사용 시: --spring.profiles.active=postgres)
+spring:
+  config:
+    activate:
+      on-profile: postgres
+  datasource:
+    url: jdbc:postgresql://localhost:5432/budget_db
+    driver-class-name: org.postgresql.Driver
+    username: budget_user
+    password: budget_pass
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
