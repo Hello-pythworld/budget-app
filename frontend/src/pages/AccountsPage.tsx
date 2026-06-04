@@ -93,7 +93,7 @@ export default function AccountsPage() {
     <div className="p-4 md:p-8 max-w-4xl mx-auto">
       <div className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">계좌 관리</h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">계좌 관리</h1>
           <p className="text-sm text-gray-500 mt-1">총 {accounts.length}개 계좌</p>
         </div>
         <button onClick={openCreate}
@@ -121,14 +121,14 @@ export default function AccountsPage() {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {accounts.map(acc => (
-            <div key={acc.id} className="bg-white rounded-xl border border-gray-200 p-5 flex items-start justify-between">
+            <div key={acc.id} className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5 flex items-start justify-between">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-lg"
                   style={{ backgroundColor: acc.color }}>
                   {acc.name[0]}
                 </div>
                 <div>
-                  <p className="font-semibold text-gray-900">{acc.name}</p>
+                  <p className="font-semibold text-gray-900 dark:text-white">{acc.name}</p>
                   <p className="text-xs text-gray-400">{accountTypes.find(t => t.value === acc.type)?.label}</p>
                   <p className="text-lg font-bold text-gray-800 mt-1">{fmt(Number(acc.balance))}원</p>
                 </div>
@@ -160,16 +160,16 @@ export default function AccountsPage() {
 
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">계좌명</label>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">계좌명</label>
                 <input {...register('name')} placeholder="예: 국민은행 입출금"
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  className="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white" />
                 {errors.name && <p className="text-red-500 text-xs mt-1">{errors.name.message}</p>}
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">계좌 유형</label>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">계좌 유형</label>
                 <select {...register('type')}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  className="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white">
                   {accountTypes.map(t => (
                     <option key={t.value} value={t.value}>{t.label}</option>
                   ))}
@@ -177,9 +177,9 @@ export default function AccountsPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">초기 잔액 (원)</label>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">초기 잔액 (원)</label>
                 <input {...register('balance', { valueAsNumber: true })} type="number" min={0}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  className="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white" />
               </div>
 
               <div>
@@ -195,7 +195,7 @@ export default function AccountsPage() {
 
               <div className="flex gap-3 justify-end pt-2">
                 <button type="button" onClick={() => setShowModal(false)}
-                  className="px-4 py-2 text-sm border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-50">
+                  className="px-4 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg text-gray-600 hover:bg-gray-50">
                   취소
                 </button>
                 <button type="submit"

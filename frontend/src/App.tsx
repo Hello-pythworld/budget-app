@@ -14,6 +14,10 @@ import TransactionFormPage from './pages/TransactionFormPage'
 import BudgetsPage from './pages/BudgetsPage'
 import StatisticsPage from './pages/StatisticsPage'
 import SettingsPage from './pages/SettingsPage'
+import RecurringPage from './pages/RecurringPage'
+import GoalsPage from './pages/GoalsPage'
+import CsvImportPage from './pages/CsvImportPage'
+import KakaoCallbackPage from './pages/KakaoCallbackPage'
 
 function App() {
   const { checkAuth } = useAuthStore()
@@ -29,6 +33,7 @@ function App() {
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/find-id" element={<FindIdPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="/auth/callback/kakao" element={<KakaoCallbackPage />} />
 
         <Route
           path="/*"
@@ -44,6 +49,9 @@ function App() {
                   <Route path="/budgets" element={<BudgetsPage />} />
                   <Route path="/statistics" element={<StatisticsPage />} />
                   <Route path="/settings" element={<SettingsPage />} />
+                  <Route path="/recurring" element={<RecurringPage />} />
+                  <Route path="/goals" element={<GoalsPage />} />
+                  <Route path="/import" element={<CsvImportPage />} />
                   <Route path="/" element={<Navigate to="/dashboard" replace />} />
                 </Routes>
               </Layout>

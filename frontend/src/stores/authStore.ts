@@ -15,6 +15,8 @@ export interface AuthStore {
   register: (data: RegisterRequest) => Promise<void>
   login: (data: LoginRequest) => Promise<void>
   logout: () => Promise<void>
+  updateName: (name: string) => Promise<void>
+  setAuth: (user: User, accessToken: string) => void
   clearError: () => void
   checkAuth: () => void
 }
@@ -102,6 +104,17 @@ export const useAuthStore = create<AuthStore>()(
             isLoading: false
           })
         }
+      },
+
+      // 소셜 로그인 후 상태 설정
+      setAuth: (user: User, accessToken: string) => {
+        set({ user, accessToken, isAuthenticated: true } as any)
+      },
+
+      // 이름 변경
+      updateName: async (name: string) => {
+        const response = await authAPI.updateProfile(name)
+        set(state => ({ user: state.user ? { ...state.user, name: response.name } : null }))
       },
 
       // 에러 초기화

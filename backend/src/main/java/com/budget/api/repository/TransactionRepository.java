@@ -25,6 +25,7 @@ public interface TransactionRepository extends JpaRepository<Transaction, String
           AND (:type IS NULL OR t.type = :type)
           AND (:categoryId IS NULL OR t.category.id = :categoryId)
           AND (:accountId IS NULL OR t.account.id = :accountId)
+          AND (:keyword IS NULL OR LOWER(t.description) LIKE LOWER(CONCAT('%', :keyword, '%')))
         ORDER BY t.date DESC, t.createdAt DESC
         """)
     Page<Transaction> findWithFilters(
@@ -34,6 +35,7 @@ public interface TransactionRepository extends JpaRepository<Transaction, String
         @Param("type") String type,
         @Param("categoryId") String categoryId,
         @Param("accountId") String accountId,
+        @Param("keyword") String keyword,
         Pageable pageable
     );
 

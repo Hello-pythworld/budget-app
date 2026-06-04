@@ -34,13 +34,14 @@ public class TransactionService {
     @Transactional(readOnly = true)
     public Map<String, Object> getTransactions(String userId, String startDate, String endDate,
                                                String type, String categoryId, String accountId,
-                                               int page, int limit) {
+                                               String keyword, int page, int limit) {
         User user = getUser(userId);
         LocalDate start = startDate != null ? LocalDate.parse(startDate) : null;
         LocalDate end = endDate != null ? LocalDate.parse(endDate) : null;
+        String kw = (keyword != null && !keyword.isBlank()) ? keyword : null;
 
         Page<Transaction> result = transactionRepository.findWithFilters(
-            user, start, end, type, categoryId, accountId,
+            user, start, end, type, categoryId, accountId, kw,
             PageRequest.of(page - 1, limit)
         );
 

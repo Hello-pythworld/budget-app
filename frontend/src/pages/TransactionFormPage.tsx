@@ -7,6 +7,7 @@ import { transactionAPI } from '../api/transactionAPI'
 import { categoryAPI } from '../api/categoryAPI'
 import { accountAPI } from '../api/accountAPI'
 import { Category, Account } from '../types'
+import apiClient from '../api/authAPI'
 
 const schema = z.object({
   type: z.enum(['INCOME', 'EXPENSE', 'TRANSFER']),
@@ -36,6 +37,8 @@ export default function TransactionFormPage() {
   const [receiptFile, setReceiptFile] = useState<File | null>(null)
   const [receiptPreview, setReceiptPreview] = useState<string | null>(null)
   const [existingReceiptUrl, setExistingReceiptUrl] = useState<string | null>(null)
+  const [ocrLoading, setOcrLoading] = useState(false)
+  const [ocrMessage, setOcrMessage] = useState('')
 
   const { register, handleSubmit, watch, setValue, reset, formState: { errors, isSubmitting } } = useForm<FormData>({
     resolver: zodResolver(schema),
@@ -77,6 +80,29 @@ export default function TransactionFormPage() {
     }
     setReceiptFile(file)
     setReceiptPreview(URL.createObjectURL(file))
+    setOcrMessage('')
+  }
+
+  const handleOcr = async () => {
+    if (!receiptFile) return
+    setOcrLoading(true)
+    setOcrMessage('')
+    try {
+      const form = new FormData()
+      form.append('image', receiptFile)
+      const res = await apiClient.post<any>('/transactions/ocr', form, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      })
+      const data = res.data.data
+      if (data.amount) setValue('amount', Number(data.amount))
+      if (data.date) setValue('date', data.date)
+      if (data.description) setValue('description', data.description)
+      setOcrMessage('✅ OCR 인식 완료! 값을 확인 후 수정하세요.')
+    } catch (e: any) {
+      setOcrMessage('❌ ' + (e.response?.data?.message || 'OCR 인식에 실패했습니다'))
+    } finally {
+      setOcrLoading(false)
+    }
   }
 
   const onSubmit = async (data: FormData) => {
@@ -113,7 +139,7 @@ export default function TransactionFormPage() {
     <div className="p-4 md:p-8 max-w-xl mx-auto">
       <div className="flex items-center gap-3 mb-8">
         <button onClick={() => navigate(-1)} className="text-gray-400 hover:text-gray-600">←</button>
-        <h1 className="text-2xl font-bold text-gray-900">{isEdit ? '거래 수정' : '거래 추가'}</h1>
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{isEdit ? '거래 수정' : '거래 추가'}</h1>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="bg-white rounded-2xl border border-gray-200 p-6 space-y-5">
@@ -140,26 +166,26 @@ export default function TransactionFormPage() {
 
         {/* 금액 */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">금액 (원)</label>
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">금액 (원)</label>
           <input {...register('amount', { valueAsNumber: true })} type="number" min={1} placeholder="0"
-            className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            className="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white" />
           {errors.amount && <p className="text-red-500 text-xs mt-1">{errors.amount.message}</p>}
         </div>
 
         {/* 날짜 */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">날짜</label>
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">날짜</label>
           <input {...register('date')} type="date"
-            className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            className="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white" />
         </div>
 
         {/* 계좌 */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
             {selectedType === 'TRANSFER' ? '출금 계좌' : '계좌'}
           </label>
           <select {...register('accountId')}
-            className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+            className="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white">
             <option value="">계좌 선택</option>
             {accounts.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
           </select>
@@ -169,9 +195,9 @@ export default function TransactionFormPage() {
         {/* 이체 대상 계좌 */}
         {selectedType === 'TRANSFER' && (
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">입금 계좌</label>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">입금 계좌</label>
             <select {...register('toAccountId')}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+              className="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white">
               <option value="">계좌 선택</option>
               {accounts.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
             </select>
@@ -181,9 +207,9 @@ export default function TransactionFormPage() {
         {/* 카테고리 */}
         {selectedType !== 'TRANSFER' && (
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">카테고리</label>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">카테고리</label>
             <select {...register('categoryId')}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+              className="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white">
               <option value="">카테고리 선택 (선택)</option>
               {filteredCategories.map(c => (
                 <option key={c.id} value={c.id}>{c.icon} {c.name}</option>
@@ -194,9 +220,9 @@ export default function TransactionFormPage() {
 
         {/* 메모 */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">메모 (선택)</label>
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">메모 (선택)</label>
           <input {...register('description')} placeholder="거래 메모"
-            className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            className="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white" />
         </div>
 
         {/* 영수증 이미지 */}
@@ -224,19 +250,37 @@ export default function TransactionFormPage() {
             </div>
           )}
 
-          <label className="flex items-center justify-center gap-2 w-full py-3 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition-colors">
+          <label className="flex items-center justify-center gap-2 w-full py-3 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors">
             <span className="text-2xl">📷</span>
-            <span className="text-sm text-gray-500">
+            <span className="text-sm text-gray-500 dark:text-gray-400">
               {receiptFile ? receiptFile.name : 'jpg, png, webp · 최대 5MB'}
             </span>
             <input type="file" accept="image/jpeg,image/png,image/webp"
               onChange={handleFileChange} className="hidden" />
           </label>
+
+          {/* OCR 버튼 */}
+          {receiptFile && (
+            <div className="mt-2">
+              <button type="button" onClick={handleOcr} disabled={ocrLoading}
+                className="w-full py-2.5 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 disabled:opacity-60 flex items-center justify-center gap-2 transition-colors">
+                {ocrLoading
+                  ? <><span className="animate-spin">⟳</span> AI 인식 중...</>
+                  : <><span>🔍</span> AI 영수증 자동 인식</>
+                }
+              </button>
+              {ocrMessage && (
+                <p className={`text-xs mt-1.5 ${ocrMessage.startsWith('✅') ? 'text-green-600' : 'text-red-500'}`}>
+                  {ocrMessage}
+                </p>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="flex gap-3 pt-2">
           <button type="button" onClick={() => navigate(-1)}
-            className="flex-1 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-600 hover:bg-gray-50">
+            className="flex-1 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg text-sm text-gray-600 hover:bg-gray-50">
             취소
           </button>
           <button type="submit" disabled={isSubmitting}

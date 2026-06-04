@@ -24,11 +24,13 @@ public class User {
     @Column(unique = true, nullable = false)
     private String email;
 
-    @Column(nullable = false)
-    private String password;
+    private String password; // 소셜 로그인 유저는 null
 
     @Column(nullable = false)
     private String name;
+
+    @Builder.Default
+    private String provider = "LOCAL"; // LOCAL, GOOGLE, KAKAO
 
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

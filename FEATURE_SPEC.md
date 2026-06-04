@@ -164,7 +164,226 @@ OTHER      — 기타
 - **사이드바**: 데스크톱 고정 표시 / 모바일 햄버거 버튼으로 토글
 - **그리드**: 모바일 단일 컬럼 / 태블릿·데스크톱 2~3컬럼
 - **거래 필터**: 모바일에서 접기/펼치기 토글
-- **모달**: 모바일 하단 시트(bottom sheet) 스타일
+
+---
+
+## F-09. 캘린더 뷰 (Calendar)
+
+### 기능
+- **위치**: 대시보드(`/`) 하단에 통합
+- 월별 달력 형태로 거래 내역 시각화
+- 날짜별 수입(파란색) · 지출(빨간색) 금액 표시
+- 날짜 클릭 시 해당 날의 거래 목록 인라인 표시
+- 월 이동 버튼 (◀ ▶)
+
+### API
+- 기존 `GET /api/v1/transactions?startDate=&endDate=` 활용 (신규 API 불필요)
+
+### UI 구성
+```
+[◀ 2026년 6월 ▶]
+
+ 일  월  화  수  목  금  토
+                         1
+                        -12,000
+ 2   3   4   5   6   7   8
+                +350,000
+ ...
+```
+- 수입 있는 날: 파란색 점 + 금액
+- 지출 있는 날: 빨간색 점 + 금액
+- 클릭 시 하단 패널에 상세 거래 목록 표시
+
+---
+
+## F-10. AI 지출 습관 분석 (AI Spending Advisor)
+
+### 개요
+- Claude API(Anthropic)를 활용하여 사용자의 지출 패턴을 분석
+- 불필요한 지출 습관을 파악하고 절약 방법을 제안
+- 매월 1회 또는 사용자 요청 시 분석 실행
+
+### 분석 입력 데이터
+| 항목 | 설명 |
+|------|------|
+| 최근 3개월 거래 내역 | 카테고리별 지출 금액·빈도 |
+| 예산 대비 실지출 | 초과된 카테고리 및 비율 |
+| 월별 수입·지출 추이 | 증감 패턴 |
+
+### AI 분석 항목
+1. **과소비 카테고리** — 예산 초과 or 지출 빈도 높은 카테고리 지적
+2. **소액 반복 지출** — 커피·구독서비스 등 인식 못 하는 소액 누적 비용
+3. **절약 제안** — 구체적인 절약 방법 (예: "식비를 주 1회 외식으로 줄이면 월 X만원 절약")
+4. **긍정적 피드백** — 잘 지킨 예산 카테고리 칭찬
+
+### API 설계
+```
+POST /api/v1/ai/analyze
+- 인증 필요
+- 요청: { months: 3 }  (분석 기간, 기본 3개월)
+- 응답: { analysis: string, tips: string[], score: number }
+```
+
+### 백엔드 구현
+- `spring-ai` 또는 Anthropic Java SDK 사용
+- 거래 데이터를 요약하여 Claude에게 프롬프트로 전달
+- 응답을 파싱하여 구조화된 JSON으로 반환
+
+### 프론트엔드 UI
+- **위치**: 통계 페이지 하단 또는 별도 `/ai-advisor` 페이지
+- "AI 분석하기" 버튼 클릭 → 로딩 스피너 → 분석 결과 카드 표시
+- 결과 구성: 종합 점수(100점 기준) + 카테고리별 피드백 + 절약 팁 목록
+
+### 환경 변수
+```
+# backend/src/main/resources/application.yml
+anthropic:
+  api-key: ${ANTHROPIC_API_KEY}
+  model: claude-sonnet-4-6
+```
+
+---
+
+## F-11. 반복 거래 (Recurring Transactions)
+
+### 개요
+- 월세·구독료·급여 등 정기적으로 발생하는 거래를 미리 등록
+- 설정한 주기에 맞춰 서버에서 자동 실행 (Spring `@Scheduled`)
+
+### 필드
+| 필드 | 설명 |
+|------|------|
+| `type` | INCOME / EXPENSE |
+| `amount` | 금액 |
+| `description` | 거래 메모 |
+| `frequency` | DAILY / WEEKLY / MONTHLY / YEARLY |
+| `dayOfMonth` | MONTHLY일 때 실행 날짜 (1~31) |
+| `accountId` | 계좌 |
+| `categoryId` | 카테고리 |
+| `nextExecuteDate` | 다음 실행일 |
+| `isActive` | 활성/비활성 |
+
+### API
+- `GET /api/v1/recurring` — 목록 조회
+- `POST /api/v1/recurring` — 등록
+- `PUT /api/v1/recurring/:id` — 수정
+- `DELETE /api/v1/recurring/:id` — 삭제
+
+### 자동 실행
+- 매일 자정 `@Scheduled(cron = "0 0 0 * * *")`으로 실행
+- `nextExecuteDate <= 오늘`인 활성 항목을 찾아 거래 자동 생성 후 `nextExecuteDate` 갱신
+
+---
+
+## F-12. 목표 저축 (Savings Goals)
+
+### 개요
+- 여행·전자기기 구매 등 특정 목표를 위한 저축 현황 관리
+- 목표 금액, 현재 저축액, 마감일 설정
+- 달성률 프로그레스 바로 시각화
+
+### 필드
+| 필드 | 설명 |
+|------|------|
+| `name` | 목표명 (예: 유럽 여행) |
+| `targetAmount` | 목표 금액 |
+| `currentAmount` | 현재 저축액 (수동 업데이트) |
+| `deadline` | 마감일 (선택) |
+| `color` | 카드 색상 |
+| `icon` | 이모지 아이콘 |
+
+### API
+- `GET /api/v1/goals` — 목록 조회
+- `POST /api/v1/goals` — 목표 생성
+- `PUT /api/v1/goals/:id` — 수정 (금액 업데이트 포함)
+- `DELETE /api/v1/goals/:id` — 삭제
+
+### UI
+- 카드 형태로 목표 목록 표시
+- 달성률 프로그레스 바 (100% 달성 시 🎉 표시)
+- D-Day 카운트다운 표시
+
+---
+
+## F-13. 소셜 로그인 (Social Login)
+
+### 지원 제공자
+- **Google OAuth2** — 구글 계정으로 로그인
+- **Kakao OAuth2** — 카카오 계정으로 로그인
+
+### 흐름
+1. 프론트엔드: "Google로 로그인" / "카카오로 로그인" 버튼 클릭
+2. 백엔드 `/api/v1/auth/oauth2/{provider}` → 소셜 인증 URL로 리다이렉트
+3. 소셜 인증 완료 → 콜백 `/api/v1/auth/oauth2/callback/{provider}`
+4. 소셜 이메일로 User 조회 or 신규 생성 → JWT 발급 → 프론트엔드로 리다이렉트
+
+### 필요 설정
+- Google: Google Cloud Console → OAuth2 클라이언트 ID/시크릿
+- Kakao: Kakao Developers → REST API 키
+
+### 환경 변수
+```
+oauth2.google.client-id=...
+oauth2.google.client-secret=...
+oauth2.kakao.client-id=...
+```
+
+---
+
+## F-14. 이메일 인증 (Email Verification)
+
+### 흐름
+1. 회원가입 시 6자리 인증 코드 생성 후 이메일 발송
+2. 사용자가 코드 입력 → 검증 → 계정 활성화
+3. 미인증 계정은 로그인 불가
+
+### API
+- `POST /api/v1/auth/send-code` — 인증 코드 발송
+- `POST /api/v1/auth/verify-code` — 코드 검증
+
+### 필요 설정
+- Gmail App Password 또는 SMTP 서비스 (SendGrid 등)
+- `spring-boot-starter-mail` 의존성
+
+---
+
+## F-15. 카드 명세서 CSV 임포트
+
+### 지원 형식
+- 국내 주요 카드사 CSV 형식 (직접 매핑 설정 가능)
+- 컬럼 매핑: 날짜, 금액, 상호명 → 거래 자동 등록
+
+### 흐름
+1. CSV 파일 업로드
+2. 백엔드: 파싱 → 미리보기 데이터 반환
+3. 사용자: 계좌·카테고리 지정 후 가져오기 확인
+4. 거래 일괄 등록
+
+### API
+- `POST /api/v1/transactions/import` — CSV 파일 업로드 + 파싱 결과 반환
+- `POST /api/v1/transactions/import/confirm` — 파싱된 거래 일괄 저장
+
+---
+
+## F-16. 영수증 OCR 자동 인식
+
+### 개요
+- 영수증 이미지를 업로드하면 AI가 자동으로 날짜·금액·상호명을 추출
+- Groq Vision 모델 (`llama-3.2-11b-vision-preview`) 활용
+- 거래 등록 폼에 자동으로 값 채워줌
+
+### 흐름
+1. 거래 등록 폼에서 영수증 이미지 업로드
+2. "OCR 자동 인식" 버튼 클릭
+3. 백엔드: 이미지 → Groq Vision API → 날짜·금액·설명 추출
+4. 프론트엔드: 추출된 값으로 폼 자동 채우기
+
+### API
+- `POST /api/v1/transactions/ocr` — 이미지 업로드 → `{ date, amount, description }` 반환
+
+### 필요 설정
+- Groq API 키 (기존 AI 분석과 공유)
+- Groq Vision 지원 모델 사용
 
 ---
 
@@ -177,10 +396,13 @@ OTHER      — 기타
 | `/find-id` | 아이디 찾기 | 이름 입력 → 마스킹된 이메일 표시 |
 | `/reset-password` | 비밀번호 초기화 | 이름·이메일 확인 → 새 비밀번호 설정 |
 | `/` | 대시보드 | 이번 달 요약 + 최근 거래 5건 + 예산 현황 |
-| `/transactions` | 거래 목록 | 필터링 + 무한스크롤 또는 페이지네이션 |
+| `/calendar` | 캘린더 뷰 | 월별 달력으로 거래 시각화 |
+| `/transactions` | 거래 목록 | 필터링 + 페이지네이션 |
 | `/transactions/new` | 거래 등록 | 폼 + 영수증 업로드 |
 | `/transactions/:id` | 거래 상세/수정 | 상세 보기 + 수정/삭제 |
 | `/accounts` | 계좌 목록 | 계좌 카드 + 추가/수정/삭제 |
 | `/budgets` | 예산 설정 | 월별 카테고리별 예산 입력 |
-| `/statistics` | 통계 | 차트 3종 + 예산 현황 |
+| `/statistics` | 통계 | 차트 3종 + 예산 현황 + AI 분석 |
+| `/recurring` | 반복 거래 | 정기 거래 등록·관리 |
+| `/goals` | 목표 저축 | 저축 목표 설정 + 달성률 |
 | `/settings` | 설정 | 카테고리 관리, 비밀번호 변경 |

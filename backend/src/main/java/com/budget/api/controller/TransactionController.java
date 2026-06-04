@@ -36,11 +36,12 @@ public class TransactionController {
         @RequestParam(required = false) String type,
         @RequestParam(required = false) String categoryId,
         @RequestParam(required = false) String accountId,
+        @RequestParam(required = false) String keyword,
         @RequestParam(defaultValue = "1") int page,
         @RequestParam(defaultValue = "20") int limit
     ) {
         return ApiResponse.ok(transactionService.getTransactions(
-            user.getUsername(), startDate, endDate, type, categoryId, accountId, page, limit));
+            user.getUsername(), startDate, endDate, type, categoryId, accountId, keyword, page, limit));
     }
 
     @GetMapping("/{transactionId}")

@@ -39,7 +39,9 @@ public class SecurityConfig {
             .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/v1/auth/register", "/api/v1/auth/login", "/api/v1/auth/refresh",
-                                 "/api/v1/auth/find-id", "/api/v1/auth/reset-password").permitAll()
+                                 "/api/v1/auth/find-id", "/api/v1/auth/reset-password",
+                                 "/api/v1/auth/send-code", "/api/v1/auth/verify-code",
+                                 "/api/v1/auth/oauth2/**").permitAll()
                 .requestMatchers("/h2-console/**").permitAll()
                 .requestMatchers("/health").permitAll()
                 .anyRequest().authenticated()

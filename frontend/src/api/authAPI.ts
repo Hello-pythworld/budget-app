@@ -65,7 +65,11 @@ export const authAPI = {
     apiClient.post<ApiResponse>('/auth/refresh', { refreshToken }),
 
   logout: () =>
-    apiClient.post<ApiResponse>('/auth/logout', {})
+    apiClient.post<ApiResponse>('/auth/logout', {}),
+
+  updateProfile: (name: string) =>
+    apiClient.patch<ApiResponse<{ id: string; email: string; name: string }>>('/auth/profile', { name })
+      .then(r => r.data.data!)
 }
 
 export default apiClient

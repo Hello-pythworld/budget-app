@@ -1,9 +1,10 @@
 # Backend Spring
-backend-spring/build/
-backend-spring/.gradle/
-backend-spring/data/
-backend-spring/uploads/
-backend-spring/gradle/wrapper/gradle-wrapper.jar
+backend/build/
+backend/.gradle/
+backend/data/
+backend/uploads/
+backend/gradle/wrapper/gradle-wrapper.jar
+backend/src/main/resources/application.yml
 
 # Backend Node (기존)
 backend/node_modules/

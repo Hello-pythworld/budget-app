@@ -8,6 +8,7 @@ import com.budget.api.dto.request.RegisterRequest;
 import com.budget.api.dto.request.ResetPasswordRequest;
 import com.budget.api.dto.response.ApiResponse;
 import com.budget.api.service.AuthService;
+import com.budget.api.service.EmailVerificationService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -21,6 +22,7 @@ import org.springframework.web.bind.annotation.*;
 public class AuthController {
 
     private final AuthService authService;
+    private final EmailVerificationService emailVerificationService;
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
@@ -49,6 +51,28 @@ public class AuthController {
                                          @AuthenticationPrincipal UserDetails user) {
         authService.changePassword(user.getUsername(), req.getCurrentPassword(), req.getNewPassword(), req.getConfirmPassword());
         return ApiResponse.ok(null, "비밀번호가 변경되었습니다");
+    }
+
+    @PatchMapping("/profile")
+    public ApiResponse<?> updateProfile(@RequestBody java.util.Map<String, String> body,
+                                        @AuthenticationPrincipal UserDetails user) {
+        return ApiResponse.ok(authService.updateProfile(user.getUsername(), body.get("name")), "프로필이 수정되었습니다");
+    }
+
+    @PostMapping("/send-code")
+    public ApiResponse<?> sendCode(@RequestBody java.util.Map<String, String> body) {
+        String email = body.get("email");
+        if (email == null || email.isBlank()) {
+            return ApiResponse.fail("이메일을 입력하세요", "VALIDATION_ERROR");
+        }
+        emailVerificationService.sendCode(email);
+        return ApiResponse.ok(null, "인증 코드가 발송되었습니다");
+    }
+
+    @PostMapping("/verify-code")
+    public ApiResponse<?> verifyCode(@RequestBody java.util.Map<String, String> body) {
+        emailVerificationService.verifyCode(body.get("email"), body.get("code"));
+        return ApiResponse.ok(null, "이메일 인증이 완료되었습니다");
     }
 
     @PostMapping("/find-id")

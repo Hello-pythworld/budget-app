@@ -74,7 +74,7 @@ export default function BudgetsPage() {
     <div className="p-4 md:p-8 max-w-3xl mx-auto">
       {/* 월 선택 */}
       <div className="flex items-center justify-between mb-8">
-        <h1 className="text-2xl font-bold text-gray-900">예산 설정</h1>
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">예산 설정</h1>
         <div className="flex items-center gap-3">
           <button onClick={prevMonth} className="p-1 text-gray-400 hover:text-gray-700">‹</button>
           <span className="text-sm font-medium text-gray-700 w-20 text-center">{year}년 {month}월</span>
@@ -91,11 +91,11 @@ export default function BudgetsPage() {
           <p className="text-gray-400 text-sm py-4">설정된 예산이 없습니다</p>
         ) : (
           budgets.map(b => (
-            <div key={b.categoryId} className="bg-white rounded-xl border border-gray-200 p-5">
+            <div key={b.categoryId} className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
                   <span className="text-xl">{b.categoryIcon}</span>
-                  <span className="font-medium text-gray-900">{b.categoryName}</span>
+                  <span className="font-medium text-gray-900 dark:text-white">{b.categoryName}</span>
                   {b.status === 'EXCEEDED' && (
                     <span className="text-xs bg-red-100 text-red-600 px-2 py-0.5 rounded-full font-medium">초과</span>
                   )}
@@ -136,7 +136,7 @@ export default function BudgetsPage() {
                 className="flex items-center gap-3 bg-white border border-gray-200 rounded-xl p-4 hover:border-blue-400 hover:bg-blue-50 transition-colors text-left">
                 <span className="text-xl">{c.icon}</span>
                 <div>
-                  <p className="text-sm font-medium text-gray-900">{c.name}</p>
+                  <p className="text-sm font-medium text-gray-900 dark:text-white">{c.name}</p>
                   <p className="text-xs text-gray-400">예산 설정하기</p>
                 </div>
               </button>
@@ -158,10 +158,10 @@ export default function BudgetsPage() {
             <p className="text-sm text-gray-500 mb-2">{year}년 {month}월 예산 금액 (원)</p>
             <input type="number" value={inputAmount} onChange={e => setInputAmount(e.target.value)}
               placeholder="0" min={1} autoFocus
-              className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 mb-4" />
+              className="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 mb-4" />
             <div className="flex gap-3">
               <button onClick={() => setEditModal(null)}
-                className="flex-1 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-600 hover:bg-gray-50">
+                className="flex-1 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg text-sm text-gray-600 hover:bg-gray-50">
                 취소
               </button>
               <button onClick={saveBudget}

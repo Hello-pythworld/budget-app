@@ -76,6 +76,20 @@ public class AuthService {
         refreshTokenRepository.deleteByUser(user);
     }
 
+    public Map<String, Object> updateProfile(String userId, String name) {
+        if (name == null || name.trim().isEmpty()) {
+            throw BudgetException.badRequest("이름을 입력하세요", "VALIDATION_ERROR");
+        }
+        User user = userRepository.findById(userId)
+            .orElseThrow(() -> BudgetException.notFound("사용자를 찾을 수 없습니다"));
+        user.setName(name.trim());
+        Map<String, Object> result = new HashMap<>();
+        result.put("id", user.getId());
+        result.put("email", user.getEmail());
+        result.put("name", user.getName());
+        return result;
+    }
+
     public Map<String, String> findId(String name) {
         User user = userRepository.findByName(name)
             .orElseThrow(() -> BudgetException.notFound("해당 이름으로 가입된 계정이 없습니다"));

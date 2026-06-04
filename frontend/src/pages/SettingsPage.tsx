@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { categoryAPI } from '../api/categoryAPI'
 import { Category } from '../types'
 import apiClient from '../api/authAPI'
+import { useAuthStore } from '../stores/authStore'
 
 const passwordSchema = z
   .object({
@@ -27,8 +28,28 @@ const EMOJIS = ['🏠', '🍔', '🚗', '💄', '📚', '🎮', '✈️', '💊'
 const COLORS = ['#FF6B6B', '#4ECDC4', '#FFE66D', '#95E1D3', '#A8E6CF', '#C7CEEA', '#FFB347', '#B19CD9', '#87CEEB', '#DDA0DD']
 
 export default function SettingsPage() {
+  const { user, updateName } = useAuthStore()
   const [categories, setCategories] = useState<Category[]>([])
   const [loading, setLoading] = useState(true)
+
+  // 이름 변경
+  const [nameInput, setNameInput] = useState(user?.name ?? '')
+  const [nameSuccess, setNameSuccess] = useState('')
+  const [nameError, setNameError] = useState('')
+  const [nameSaving, setNameSaving] = useState(false)
+
+  const onUpdateName = async () => {
+    if (!nameInput.trim()) { setNameError('이름을 입력하세요'); return }
+    setNameSaving(true); setNameSuccess(''); setNameError('')
+    try {
+      await updateName(nameInput.trim())
+      setNameSuccess('이름이 변경되었습니다')
+    } catch (e: any) {
+      setNameError(e.response?.data?.message || '변경에 실패했습니다')
+    } finally {
+      setNameSaving(false)
+    }
+  }
 
   const { register: regPw, handleSubmit: handlePw, reset: resetPw, formState: { errors: pwErrors, isSubmitting: pwSubmitting } } = useForm<PasswordForm>({
     resolver: zodResolver(passwordSchema)
@@ -125,15 +146,41 @@ export default function SettingsPage() {
   return (
     <div className="p-4 md:p-8 max-w-2xl mx-auto">
       <div className="flex items-center justify-between mb-8">
-        <h1 className="text-2xl font-bold text-gray-900">설정</h1>
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">설정</h1>
         <button onClick={openCreate}
           className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700">
           + 카테고리 추가
         </button>
       </div>
 
+      {/* 프로필 수정 */}
+      <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5 mb-6">
+        <h2 className="text-sm font-semibold text-gray-700 mb-4">프로필 수정</h2>
+        {nameSuccess && <p className="text-green-600 text-sm mb-3 bg-green-50 p-2 rounded-lg">{nameSuccess}</p>}
+        {nameError && <p className="text-red-500 text-sm mb-3 bg-red-50 p-2 rounded-lg">{nameError}</p>}
+        <div className="space-y-3">
+          <div>
+            <label className="block text-sm text-gray-600 mb-1">이메일</label>
+            <input value={user?.email ?? ''} disabled
+              className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50 text-gray-400 cursor-not-allowed" />
+          </div>
+          <div>
+            <label className="block text-sm text-gray-600 mb-1">이름</label>
+            <div className="flex gap-2">
+              <input value={nameInput} onChange={e => setNameInput(e.target.value)}
+                placeholder="이름 입력"
+                className="flex-1 border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white" />
+              <button onClick={onUpdateName} disabled={nameSaving}
+                className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-60">
+                {nameSaving ? '저장 중...' : '저장'}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* 비밀번호 변경 */}
-      <div className="bg-white rounded-xl border border-gray-200 p-5 mb-6">
+      <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5 mb-6">
         <h2 className="text-sm font-semibold text-gray-700 mb-4">비밀번호 변경</h2>
         {pwSuccess && <p className="text-green-600 text-sm mb-3 bg-green-50 p-2 rounded-lg">{pwSuccess}</p>}
         {pwError && <p className="text-red-500 text-sm mb-3 bg-red-50 p-2 rounded-lg">{pwError}</p>}
@@ -141,19 +188,19 @@ export default function SettingsPage() {
           <div>
             <label className="block text-sm text-gray-600 mb-1">현재 비밀번호</label>
             <input {...regPw('currentPassword')} type="password" placeholder="현재 비밀번호"
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              className="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white" />
             {pwErrors.currentPassword && <p className="text-red-500 text-xs mt-1">{pwErrors.currentPassword.message}</p>}
           </div>
           <div>
             <label className="block text-sm text-gray-600 mb-1">새 비밀번호</label>
             <input {...regPw('newPassword')} type="password" placeholder="8자 이상, 대문자·특수문자 포함"
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              className="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white" />
             {pwErrors.newPassword && <p className="text-red-500 text-xs mt-1">{pwErrors.newPassword.message}</p>}
           </div>
           <div>
             <label className="block text-sm text-gray-600 mb-1">새 비밀번호 확인</label>
             <input {...regPw('confirmPassword')} type="password" placeholder="새 비밀번호 재입력"
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              className="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white" />
             {pwErrors.confirmPassword && <p className="text-red-500 text-xs mt-1">{pwErrors.confirmPassword.message}</p>}
           </div>
           <button type="submit" disabled={pwSubmitting}
@@ -165,13 +212,13 @@ export default function SettingsPage() {
 
       {loading ? <p className="text-gray-400">불러오는 중...</p> : (
         <div className="space-y-6">
-          <div className="bg-white rounded-xl border border-gray-200 p-5">
+          <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
             <h2 className="text-sm font-semibold text-gray-500 mb-3 flex items-center gap-2">
               <span className="text-red-400">●</span> 지출 카테고리
             </h2>
             {expenseCategories.map(renderCategory)}
           </div>
-          <div className="bg-white rounded-xl border border-gray-200 p-5">
+          <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
             <h2 className="text-sm font-semibold text-gray-500 mb-3 flex items-center gap-2">
               <span className="text-blue-400">●</span> 수입 카테고리
             </h2>
@@ -212,10 +259,10 @@ export default function SettingsPage() {
 
               {/* 이름 */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">카테고리 이름</label>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">카테고리 이름</label>
                 <input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
                   placeholder="예: 여행"
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  className="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white" />
               </div>
 
               {/* 아이콘 */}
@@ -246,7 +293,7 @@ export default function SettingsPage() {
 
             <div className="flex gap-3 mt-6">
               <button onClick={() => setShowModal(false)}
-                className="flex-1 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-600 hover:bg-gray-50">
+                className="flex-1 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg text-sm text-gray-600 hover:bg-gray-50">
                 취소
               </button>
               <button onClick={save}

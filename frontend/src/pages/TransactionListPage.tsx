@@ -20,8 +20,9 @@ export default function TransactionListPage() {
   const [filterOpen, setFilterOpen] = useState(false)
 
   const [filters, setFilters] = useState({
-    startDate: '', endDate: '', type: '', categoryId: '', accountId: ''
+    startDate: '', endDate: '', type: '', categoryId: '', accountId: '', keyword: ''
   })
+  const [searchInput, setSearchInput] = useState('')
 
   useEffect(() => {
     Promise.all([categoryAPI.getAll(), accountAPI.getAll()]).then(([c, a]) => {
@@ -57,13 +58,17 @@ export default function TransactionListPage() {
 
   return (
     <div className="p-4 md:p-8 max-w-5xl mx-auto">
-      <div className="flex items-center justify-between mb-5">
-        <h1 className="text-xl md:text-2xl font-bold text-gray-900">거래 내역</h1>
+      <div className="flex items-center justify-between mb-4">
+        <h1 className="text-xl md:text-2xl font-bold text-gray-900 dark:text-white">거래 내역</h1>
         <div className="flex gap-2">
           <button onClick={() => setFilterOpen(f => !f)}
-            className="md:hidden px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-600">
+            className="md:hidden px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm text-gray-600">
             {filterOpen ? '필터 닫기' : '필터'}
           </button>
+          <Link to="/import"
+            className="border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-400 px-3 py-2 rounded-lg text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors hidden sm:block">
+            📄 CSV
+          </Link>
           <Link to="/transactions/new"
             className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors">
             + 추가
@@ -71,35 +76,56 @@ export default function TransactionListPage() {
         </div>
       </div>
 
+      {/* 검색 */}
+      <form onSubmit={e => { e.preventDefault(); handleFilter('keyword', searchInput); setPage(1) }}
+        className="flex gap-2 mb-4">
+        <input
+          value={searchInput}
+          onChange={e => setSearchInput(e.target.value)}
+          placeholder="메모로 검색..."
+          className="flex-1 border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
+        />
+        <button type="submit"
+          className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700">
+          검색
+        </button>
+        {filters.keyword && (
+          <button type="button" onClick={() => { setSearchInput(''); handleFilter('keyword', ''); }}
+            className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm text-gray-500 hover:bg-gray-50">
+            ✕
+          </button>
+        )}
+      </form>
+
       {/* 필터 - 모바일: 토글 / 데스크톱: 항상 표시 */}
-      <div className={`bg-white rounded-xl border border-gray-200 p-4 mb-4 gap-3 ${filterOpen ? 'grid' : 'hidden md:grid'} grid-cols-2 sm:grid-cols-5`}>
+      <div className={`bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 mb-4 gap-3 ${filterOpen ? 'grid' : 'hidden md:grid'} grid-cols-2 sm:grid-cols-5`}>
         <input type="date" value={filters.startDate}
           onChange={e => handleFilter('startDate', e.target.value)}
-          className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          className="border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white" />
         <input type="date" value={filters.endDate}
           onChange={e => handleFilter('endDate', e.target.value)}
-          className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          className="border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white" />
         <select value={filters.type} onChange={e => handleFilter('type', e.target.value)}
-          className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+          className="border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white">
           <option value="">전체 유형</option>
           <option value="INCOME">수입</option>
           <option value="EXPENSE">지출</option>
           <option value="TRANSFER">이체</option>
         </select>
         <select value={filters.categoryId} onChange={e => handleFilter('categoryId', e.target.value)}
-          className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+          className="border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white">
           <option value="">전체 카테고리</option>
           {categories.map(c => <option key={c.id} value={c.id}>{c.icon} {c.name}</option>)}
         </select>
         <select value={filters.accountId} onChange={e => handleFilter('accountId', e.target.value)}
-          className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+          className="border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white">
           <option value="">전체 계좌</option>
           {accounts.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
         </select>
       </div>
 
       {/* 목록 */}
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+      <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
         {loading ? (
           <p className="text-center text-gray-400 py-16">불러오는 중...</p>
         ) : transactions.length === 0 ? (
@@ -108,7 +134,7 @@ export default function TransactionListPage() {
             <p>거래 내역이 없습니다</p>
           </div>
         ) : (
-          <ul className="divide-y divide-gray-100">
+          <ul className="divide-y divide-gray-100 dark:divide-gray-700">
             {transactions.map(tx => (
               <li key={tx.id} className="flex items-center justify-between px-5 py-4 hover:bg-gray-50 group">
                 <div className="flex items-center gap-3 min-w-0">
@@ -153,12 +179,12 @@ export default function TransactionListPage() {
       {totalPages > 1 && (
         <div className="flex justify-center items-center gap-2 mt-5">
           <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}
-            className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg disabled:opacity-40 hover:bg-gray-50">
+            className="px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg disabled:opacity-40 hover:bg-gray-50">
             이전
           </button>
           <span className="text-sm text-gray-600">{page} / {totalPages}</span>
           <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages}
-            className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg disabled:opacity-40 hover:bg-gray-50">
+            className="px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg disabled:opacity-40 hover:bg-gray-50">
             다음
           </button>
         </div>
