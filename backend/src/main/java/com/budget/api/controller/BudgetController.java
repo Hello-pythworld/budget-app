@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 
+@io.swagger.v3.oas.annotations.tags.Tag(name = "예산 (Budget)", description = "월별 카테고리 예산 설정 API")
 @RestController
 @RequestMapping("/api/v1/budgets")
 @RequiredArgsConstructor

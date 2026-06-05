@@ -3,6 +3,7 @@ package com.budget.api.controller;
 import com.budget.api.dto.response.ApiResponse;
 import com.budget.api.service.RecurringTransactionService;
 import lombok.RequiredArgsConstructor;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -10,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
+@Tag(name = "반복 거래", description = "정기 거래 등록 및 자동 실행 API")
 @RestController
 @RequestMapping("/api/v1/recurring")
 @RequiredArgsConstructor

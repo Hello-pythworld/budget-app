@@ -3,10 +3,12 @@ package com.budget.api.controller;
 import com.budget.api.dto.response.ApiResponse;
 import com.budget.api.service.OAuth2Service;
 import lombok.RequiredArgsConstructor;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
+@Tag(name = "소셜 로그인", description = "Google/Kakao OAuth2 로그인 API")
 @RestController
 @RequestMapping("/api/v1/auth/oauth2")
 @RequiredArgsConstructor

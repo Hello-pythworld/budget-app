@@ -10,6 +10,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
+@io.swagger.v3.oas.annotations.tags.Tag(name = "카테고리 (Category)", description = "카테고리 관리 API")
 @RestController
 @RequestMapping("/api/v1/categories")
 @RequiredArgsConstructor

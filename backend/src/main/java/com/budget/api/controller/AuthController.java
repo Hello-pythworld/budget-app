@@ -9,6 +9,8 @@ import com.budget.api.dto.request.ResetPasswordRequest;
 import com.budget.api.dto.response.ApiResponse;
 import com.budget.api.service.AuthService;
 import com.budget.api.service.EmailVerificationService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -16,6 +18,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
+@Tag(name = "인증 (Auth)", description = "회원가입, 로그인, 토큰 관리 API")
 @RestController
 @RequestMapping("/api/v1/auth")
 @RequiredArgsConstructor
@@ -24,12 +27,14 @@ public class AuthController {
     private final AuthService authService;
     private final EmailVerificationService emailVerificationService;
 
+    @Operation(summary = "회원가입", description = "이메일 인증 완료 후 회원가입")
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<?> register(@Valid @RequestBody RegisterRequest req) {
         return ApiResponse.ok(authService.register(req), "회원가입이 완료되었습니다");
     }
 
+    @Operation(summary = "로그인", description = "이메일/비밀번호로 로그인. Access Token + Refresh Token 반환")
     @PostMapping("/login")
     public ApiResponse<?> login(@Valid @RequestBody LoginRequest req) {
         return ApiResponse.ok(authService.login(req));

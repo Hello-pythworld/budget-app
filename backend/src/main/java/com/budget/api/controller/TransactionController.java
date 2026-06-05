@@ -18,6 +18,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.UUID;
 
+@io.swagger.v3.oas.annotations.tags.Tag(name = "거래 (Transaction)", description = "수입/지출/이체 거래 관리 + 영수증 업로드")
 @RestController
 @RequestMapping("/api/v1/transactions")
 @RequiredArgsConstructor
@@ -28,6 +29,7 @@ public class TransactionController {
     @Value("${upload.dir:./uploads}")
     private String uploadDir;
 
+    @io.swagger.v3.oas.annotations.Operation(summary = "거래 목록 조회", description = "날짜/유형/카테고리/계좌/키워드 필터링 + 페이지네이션")
     @GetMapping
     public ApiResponse<?> getTransactions(
         @AuthenticationPrincipal UserDetails user,
@@ -50,6 +52,7 @@ public class TransactionController {
         return ApiResponse.ok(transactionService.getTransaction(transactionId, user.getUsername()));
     }
 
+    @io.swagger.v3.oas.annotations.Operation(summary = "거래 생성", description = "수입/지출/이체 거래 등록")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<?> createTransaction(
