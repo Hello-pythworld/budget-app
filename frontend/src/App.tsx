@@ -18,6 +18,7 @@ import RecurringPage from './pages/RecurringPage'
 import GoalsPage from './pages/GoalsPage'
 import CsvImportPage from './pages/CsvImportPage'
 import KakaoCallbackPage from './pages/KakaoCallbackPage'
+import NetWorthPage from './pages/NetWorthPage'
 
 function App() {
   const { checkAuth } = useAuthStore()
@@ -52,6 +53,7 @@ function App() {
                   <Route path="/recurring" element={<RecurringPage />} />
                   <Route path="/goals" element={<GoalsPage />} />
                   <Route path="/import" element={<CsvImportPage />} />
+                  <Route path="/net-worth" element={<NetWorthPage />} />
                   <Route path="/" element={<Navigate to="/dashboard" replace />} />
                 </Routes>
               </Layout>

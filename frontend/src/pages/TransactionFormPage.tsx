@@ -8,6 +8,7 @@ import { categoryAPI } from '../api/categoryAPI'
 import { accountAPI } from '../api/accountAPI'
 import { Category, Account } from '../types'
 import apiClient from '../api/authAPI'
+import { useToastStore } from '../stores/toastStore'
 
 const schema = z.object({
   type: z.enum(['INCOME', 'EXPENSE', 'TRANSFER']),
@@ -105,6 +106,8 @@ export default function TransactionFormPage() {
     }
   }
 
+  const toast = useToastStore()
+
   const onSubmit = async (data: FormData) => {
     setServerError('')
     try {
@@ -117,11 +120,12 @@ export default function TransactionFormPage() {
       if (isEdit) {
         const tx = await transactionAPI.update(id, payload)
         savedId = (tx as any).id ?? id
+        toast.success('거래가 수정되었습니다')
       } else {
         const tx = await transactionAPI.create(payload)
         savedId = (tx as any).id
+        toast.success('거래가 추가되었습니다')
       }
-      // 영수증 파일 업로드
       if (receiptFile && savedId) {
         await transactionAPI.uploadReceipt(savedId, receiptFile)
       }

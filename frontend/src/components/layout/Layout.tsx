@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../../stores/authStore'
 import { useThemeStore } from '../../stores/themeStore'
+import ToastContainer from '../ui/Toast'
 
 interface LayoutProps {
   children: React.ReactNode
@@ -13,6 +14,7 @@ const navItems = [
   { to: '/accounts', icon: '🏦', label: '계좌 관리' },
   { to: '/budgets', icon: '📊', label: '예산 설정' },
   { to: '/statistics', icon: '📈', label: '통계' },
+  { to: '/net-worth', icon: '💰', label: '순자산' },
   { to: '/recurring', icon: '🔄', label: '반복 거래' },
   { to: '/goals', icon: '🎯', label: '목표 저축' },
   { to: '/settings', icon: '⚙️', label: '설정' }
@@ -129,6 +131,9 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
           {children}
         </main>
       </div>
+
+      {/* 토스트 알림 */}
+      <ToastContainer />
     </div>
   )
 }

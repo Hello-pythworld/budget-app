@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { statisticsAPI, MonthlySummary, BudgetStatus } from '../api/statisticsAPI'
 import { transactionAPI } from '../api/transactionAPI'
 import { Transaction } from '../types'
+import { DashboardSkeleton } from '../components/ui/Skeleton'
 
 const fmt = (n: number) => n.toLocaleString('ko-KR')
 const typeLabel: Record<string, string> = { INCOME: '수입', EXPENSE: '지출', TRANSFER: '이체' }
@@ -81,9 +82,7 @@ export const DashboardPage = () => {
 
   const selectedTx = selectedDate ? (dayMap[selectedDate]?.transactions ?? []) : []
 
-  if (loading) {
-    return <div className="flex items-center justify-center h-full"><p className="text-gray-400">불러오는 중...</p></div>
-  }
+  if (loading) return <DashboardSkeleton />
 
   return (
     <div className="p-4 md:p-8 max-w-5xl mx-auto">
@@ -98,6 +97,38 @@ export const DashboardPage = () => {
           + 거래 추가
         </Link>
       </div>
+
+      {/* 예산 초과 배너 */}
+      {budgets.some(b => b.status === 'EXCEEDED') && (
+        <div className="mb-5 p-4 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-700 rounded-xl flex items-start gap-3">
+          <span className="text-xl shrink-0">🚨</span>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-bold text-red-700 dark:text-red-400 mb-1">예산 초과!</p>
+            <p className="text-xs text-red-600 dark:text-red-400">
+              {budgets.filter(b => b.status === 'EXCEEDED').map(b => b.categoryName).join(', ')} 카테고리의 예산이 초과되었습니다.
+            </p>
+          </div>
+          <Link to="/budgets" className="text-xs text-red-600 dark:text-red-400 font-medium hover:underline shrink-0">
+            예산 보기
+          </Link>
+        </div>
+      )}
+
+      {/* 예산 경고 배너 */}
+      {!budgets.some(b => b.status === 'EXCEEDED') && budgets.some(b => b.status === 'WARNING') && (
+        <div className="mb-5 p-4 bg-yellow-50 dark:bg-yellow-900/30 border border-yellow-200 dark:border-yellow-700 rounded-xl flex items-start gap-3">
+          <span className="text-xl shrink-0">⚠️</span>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-bold text-yellow-700 dark:text-yellow-400 mb-1">예산 주의</p>
+            <p className="text-xs text-yellow-600 dark:text-yellow-400">
+              {budgets.filter(b => b.status === 'WARNING').map(b => `${b.categoryName} (${b.percentage}%)`).join(', ')} 예산의 80% 이상 사용했습니다.
+            </p>
+          </div>
+          <Link to="/budgets" className="text-xs text-yellow-600 dark:text-yellow-400 font-medium hover:underline shrink-0">
+            예산 보기
+          </Link>
+        </div>
+      )}
 
       {/* 요약 카드 */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4 mb-6">

@@ -4,6 +4,8 @@ import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { accountAPI, CreateAccountInput } from '../api/accountAPI'
 import { Account } from '../types'
+import { AccountCardSkeleton } from '../components/ui/Skeleton'
+import { useToastStore } from '../stores/toastStore'
 
 const accountTypes = [
   { value: 'CHECKING', label: '입출금 통장' },
@@ -27,6 +29,7 @@ type FormData = z.infer<typeof schema>
 const fmt = (n: number) => Number(n).toLocaleString('ko-KR')
 
 export default function AccountsPage() {
+  const toast = useToastStore()
   const [accounts, setAccounts] = useState<Account[]>([])
   const [loading, setLoading] = useState(true)
   const [showModal, setShowModal] = useState(false)
@@ -67,8 +70,10 @@ export default function AccountsPage() {
     try {
       if (editTarget) {
         await accountAPI.update(editTarget.id, data as CreateAccountInput)
+        toast.success('계좌가 수정되었습니다')
       } else {
         await accountAPI.create(data as CreateAccountInput)
+        toast.success('계좌가 추가되었습니다')
       }
       setShowModal(false)
       load()
@@ -81,9 +86,10 @@ export default function AccountsPage() {
     if (!confirm(`"${acc.name}" 계좌를 삭제하시겠습니까?`)) return
     try {
       await accountAPI.delete(acc.id)
+      toast.success(`"${acc.name}" 계좌가 삭제되었습니다`)
       load()
     } catch (e: any) {
-      alert(e.response?.data?.message || '삭제에 실패했습니다')
+      toast.error(e.response?.data?.message || '삭제에 실패했습니다')
     }
   }
 
@@ -109,7 +115,9 @@ export default function AccountsPage() {
       </div>
 
       {loading ? (
-        <p className="text-center text-gray-400 py-12">불러오는 중...</p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {[1,2,3,4].map(i => <AccountCardSkeleton key={i} />)}
+        </div>
       ) : accounts.length === 0 ? (
         <div className="text-center py-16 text-gray-400">
           <p className="text-4xl mb-3">🏦</p>

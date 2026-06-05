@@ -4,6 +4,7 @@ import { transactionAPI } from '../api/transactionAPI'
 import { categoryAPI } from '../api/categoryAPI'
 import { accountAPI } from '../api/accountAPI'
 import { Transaction, Category, Account } from '../types'
+import { TransactionSkeleton } from '../components/ui/Skeleton'
 
 const fmt = (n: number) => Number(n).toLocaleString('ko-KR')
 const typeLabel: Record<string, string> = { INCOME: '수입', EXPENSE: '지출', TRANSFER: '이체' }
@@ -127,7 +128,7 @@ export default function TransactionListPage() {
       {/* 목록 */}
       <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
         {loading ? (
-          <p className="text-center text-gray-400 py-16">불러오는 중...</p>
+          <div>{[1,2,3,4,5].map(i => <TransactionSkeleton key={i} />)}</div>
         ) : transactions.length === 0 ? (
           <div className="text-center py-16 text-gray-400">
             <p className="text-3xl mb-2">💳</p>
